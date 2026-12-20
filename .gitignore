@@ -1,15 +1,26 @@
-# Dependencies and local environments
-node_modules/
-venv/
-.venv/
-__pycache__/
-*.py[cod]
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# User recordings and generated data
-backend/uploads/*
-!backend/uploads/.gitkeep
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
 dist/
+
+# Generated files
+backend/uploads/
+backend/cache/
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db

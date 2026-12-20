@@ -166,7 +166,51 @@ def process():
     lang = request.form.get("language", "hi-IN")
     threading.Thread(target=run_job, args=(job_id, mp4, lang), daemon=True).start()
     return jsonify({"job_id": job_id})
+def run_transcript_job(job_id, transcript):
+    try:
+        from agent import build_recipe
 
+        words = [
+            {"t": i * 0.4, "w": word}
+            for i, word in enumerate(transcript.split())
+        ]
+
+        if not words:
+            raise RuntimeError("No speech detected.")
+
+        recipe = build_recipe(words, None)
+
+        update(
+            job_id,
+            status="done",
+            transcript=transcript,
+            recipe=recipe,
+            demo=False
+        )
+
+    except Exception as e:
+        print("Recipe error:", repr(e))
+        update(job_id, status="error", error=str(e))
+
+
+@app.route("/api/recipe-from-transcript", methods=["POST"])
+def recipe_from_transcript():
+    data = request.get_json(silent=True) or {}
+    transcript = data.get("transcript", "").strip()
+
+    if not transcript:
+        return jsonify({"error": "Transcript is empty"}), 400
+
+    job_id = uuid.uuid4().hex[:10]
+    JOBS[job_id] = {"status": "analysing", "demo": False}
+
+    threading.Thread(
+        target=run_transcript_job,
+        args=(job_id, transcript),
+        daemon=True
+    ).start()
+
+    return jsonify({"job_id": job_id})
 
 @app.route("/api/result/<job_id>")
 def result(job_id):

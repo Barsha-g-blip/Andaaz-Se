@@ -31,3 +31,18 @@ export async function pollResult(jobId, onUpdate, intervalMs = 3000) {
     await new Promise((r) => setTimeout(r, intervalMs))
   }
 }
+export async function generateRecipeFromTranscript(transcript) {
+  const response = await fetch(`${API_URL}/api/recipe-from-transcript`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transcript }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Recipe generation failed')
+  }
+
+  return data
+}
