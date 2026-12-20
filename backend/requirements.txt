@@ -1,8 +1,6 @@
+
 flask
 flask-cors
 python-dotenv
-faster-whisper
-strands-agents[ollama]
-av<17
-# Only if you use AWS (TRANSCRIBER=aws or LLM_PROVIDER=bedrock): boto3
-# Only if LLM_PROVIDER=gemini: replace the ollama extra with strands-agents[gemini]
+strands-agents[gemini]
+gunicorn
